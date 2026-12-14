@@ -1699,7 +1699,7 @@
         game.setCloudX(clientXToLogicalX(e.clientX), false);
       }, { passive: false });
 
-      gameStage.addEventListener('pointermove', (e) => {
+      window.addEventListener('pointermove', (e) => {
         if (game.gameOver) return;
         if (activePointerId === e.pointerId) {
           e.preventDefault();
@@ -1710,11 +1710,15 @@
         }
       }, { passive: false });
 
-      gameStage.addEventListener('pointerup', (e) => {
+      function handlePointerUp(e) {
         if (activePointerId !== e.pointerId) return;
         e.preventDefault();
         activePointerId = null;
-        try { gameStage.releasePointerCapture(e.pointerId); } catch (_) {}
+        try {
+          if (gameStage.hasPointerCapture && gameStage.hasPointerCapture(e.pointerId)) {
+            gameStage.releasePointerCapture(e.pointerId);
+          }
+        } catch (_) {}
         if (!game.gameOver) {
           // Anti-jitter: on drag release, keep the stabilized targetCloudX; on quick tap, snap to tap X
           if (!hasDragged) {
@@ -1724,13 +1728,11 @@
           }
           game.drop();
         }
-      }, { passive: false });
+      }
 
-      gameStage.addEventListener('pointercancel', (e) => {
-        if (activePointerId === e.pointerId) activePointerId = null;
-      });
+      window.addEventListener('pointerup', handlePointerUp, { passive: false });
 
-      gameStage.addEventListener('lostpointercapture', (e) => {
+      window.addEventListener('pointercancel', (e) => {
         if (activePointerId === e.pointerId) activePointerId = null;
       });
 
